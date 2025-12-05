@@ -1,0 +1,454 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="mb-8">
+        <h2 class="text-3xl font-bold text-emerald-800 mb-2">Nairobi Climate Energy Simulation</h2>
+        <p class="text-emerald-600">Predict energy consumption based on Nairobi's climate conditions</p>
+    </div>
+    
+    <!-- Single Prediction Section -->
+    <div class="bg-white p-8 rounded-xl shadow-lg border border-emerald-100 mb-8">
+        <div class="flex items-center mb-6">
+            <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center mr-4">
+                <svg class="w-5 h-5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-semibold text-emerald-800">Single Climate Prediction</h3>
+        </div>
+        
+        <form id="predictionForm" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Select Model</label>
+                    <select id="modelSelect" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        {% for model in models %}
+                        <option value="{{ model.id }}">{{ model.name }} ({{ model.algorithm }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Climate Parameters -->
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Temperature (°C)</label>
+                    <input type="number" id="temperature" step="0.1" value="20.0" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Humidity (%)</label>
+                    <input type="number" id="humidity" step="0.1" min="0" max="100" value="65.0" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Pressure (hPa)</label>
+                    <input type="number" id="pressure" step="0.1" value="1020.0" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Wind Speed (km/h)</label>
+                    <input type="number" id="wind_speed" step="0.1" min="0" value="3.0" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Precipitation (mm)</label>
+                    <input type="number" id="precipitation" step="0.1" min="0" value="3.0" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Solar Radiation (W/m²)</label>
+                    <input type="number" id="solar_radiation" step="1" min="0" max="1000" value="600" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Cloud Cover (%)</label>
+                    <input type="number" id="cloud_cover" step="0.1" min="0" max="100" value="50.0" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Visibility (km)</label>
+                    <input type="number" id="visibility" step="0.1" min="0" value="25.0" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">UV Index</label>
+                    <input type="number" id="uv_index" step="0.1" min="0" max="12" value="10.0" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Season</label>
+                    <select id="season" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        <option value="Dry">Dry Season</option>
+                        <option value="Long_Rains">Long Rains</option>
+                        <option value="Short_Rains">Short Rains</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Location Type</label>
+                    <select id="location_type" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        <option value="Urban">Urban Nairobi</option>
+                        <option value="Suburban">Suburban</option>
+                        <option value="Industrial">Industrial</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button type="submit" class="bg-emerald-600 text-white px-8 py-3 rounded-lg hover:bg-emerald-700 transition-colors duration-200 font-semibold shadow-lg">
+                Run Climate Prediction
+            </button>
+        </form>
+        
+        <div id="predictionResult" class="mt-6 p-6 bg-emerald-50 rounded-lg border border-emerald-200 hidden">
+            <h4 class="font-semibold text-emerald-800 mb-2">Prediction Result:</h4>
+            <p class="text-2xl font-bold text-emerald-600" id="resultValue"></p>
+            <p class="text-sm text-emerald-600 mt-1">kWh Energy Consumption</p>
+        </div>
+    </div>
+    
+    <!-- Batch Simulation Section -->
+    <div class="bg-white p-8 rounded-xl shadow-lg border border-emerald-100">
+        <div class="flex items-center mb-6">
+            <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center mr-4">
+                <svg class="w-5 h-5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-semibold text-emerald-800">Batch Climate Simulation</h3>
+        </div>
+        
+        <form id="simulationForm" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Simulation Name</label>
+                    <input type="text" id="simName" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" placeholder="Climate Scenario Analysis">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Number of Samples</label>
+                    <input type="number" id="numSamples" min="1" max="100" value="20" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Temperature Range (°C)</label>
+                    <div class="flex space-x-2">
+                        <input type="number" id="tempMin" placeholder="Min" value="15" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        <input type="number" id="tempMax" placeholder="Max" value="35" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Humidity Range (%)</label>
+                    <div class="flex space-x-2">
+                        <input type="number" id="humidityMin" placeholder="Min" value="30" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        <input type="number" id="humidityMax" placeholder="Max" value="90" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-700 mb-2">Solar Radiation Range (W/m²)</label>
+                    <div class="flex space-x-2">
+                        <input type="number" id="solarMin" placeholder="Min" value="0" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                        <input type="number" id="solarMax" placeholder="Max" value="1000" class="w-full p-3 border border-emerald-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex space-x-4">
+                <button type="submit" class="bg-emerald-600 text-white px-8 py-3 rounded-lg hover:bg-emerald-700 transition-colors duration-200 font-semibold shadow-lg">
+                    Run Batch Simulation
+                </button>
+                <button type="button" id="generateReport" class="bg-emerald-500 text-white px-8 py-3 rounded-lg hover:bg-emerald-600 transition-colors duration-200 font-semibold shadow-lg">
+                    Generate Sample Report
+                </button>
+            </div>
+        </form>
+        
+        <div id="simulationResult" class="mt-8 hidden">
+            <h4 class="font-semibold text-emerald-800 mb-4">Simulation Results:</h4>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-emerald-50 p-4 rounded-lg">
+                    <canvas id="resultsChart" width="400" height="300"></canvas>
+                </div>
+                <div id="summaryStats" class="space-y-3"></div>
+            </div>
+        </div>
+        
+        <div id="reportSection" class="mt-8 hidden">
+            <div class="bg-white p-8 rounded-xl shadow-lg border border-emerald-100">
+                <div class="flex justify-between items-center mb-6">
+                    <h4 class="text-2xl font-bold text-emerald-800">Nairobi Energy Consumption Report</h4>
+                    <button onclick="downloadReport()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700">
+                        Download PDF
+                    </button>
+                </div>
+                <div id="reportContent" class="space-y-6"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const data = {
+        model_id: document.getElementById('modelSelect').value,
+        input_data: {
+            temperature: parseFloat(document.getElementById('temperature').value),
+            humidity: parseFloat(document.getElementById('humidity').value),
+            pressure: parseFloat(document.getElementById('pressure').value),
+            wind_speed: parseFloat(document.getElementById('wind_speed').value),
+            precipitation: parseFloat(document.getElementById('precipitation').value),
+            solar_radiation: parseFloat(document.getElementById('solar_radiation').value),
+            cloud_cover: parseFloat(document.getElementById('cloud_cover').value),
+            visibility: parseFloat(document.getElementById('visibility').value),
+            uv_index: parseFloat(document.getElementById('uv_index').value),
+            season: document.getElementById('season').value,
+            location_type: document.getElementById('location_type').value
+        }
+    };
+    
+    try {
+        const response = await fetch('/api/ml/predict/', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        console.log('Prediction result:', result);
+        
+        if (result.error) {
+            alert('Error: ' + result.error);
+            return;
+        }
+        
+        const prediction = result.prediction;
+        if (prediction !== undefined && prediction !== null) {
+            document.getElementById('resultValue').textContent = prediction.toFixed(2);
+            document.getElementById('predictionResult').classList.remove('hidden');
+        } else {
+            alert('Error: Invalid prediction result');
+        }
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+});
+
+document.getElementById('simulationForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const numSamples = parseInt(document.getElementById('numSamples').value);
+    const inputData = [];
+    
+    const seasons = ['Dry', 'Long_Rains', 'Short_Rains'];
+    const locations = ['Urban', 'Suburban', 'Industrial'];
+    
+    for (let i = 0; i < numSamples; i++) {
+        inputData.push({
+            temperature: Math.random() * (parseFloat(document.getElementById('tempMax').value) - parseFloat(document.getElementById('tempMin').value)) + parseFloat(document.getElementById('tempMin').value),
+            humidity: Math.random() * (parseFloat(document.getElementById('humidityMax').value) - parseFloat(document.getElementById('humidityMin').value)) + parseFloat(document.getElementById('humidityMin').value),
+            pressure: Math.random() * 30 + 998,
+            wind_speed: Math.random() * 15 + 1,
+            precipitation: Math.random() * 10,
+            solar_radiation: Math.random() * (parseFloat(document.getElementById('solarMax').value) - parseFloat(document.getElementById('solarMin').value)) + parseFloat(document.getElementById('solarMin').value),
+            cloud_cover: Math.random() * 100,
+            visibility: Math.random() * 49 + 1,
+            uv_index: Math.random() * 12,
+            season: seasons[Math.floor(Math.random() * seasons.length)],
+            location_type: locations[Math.floor(Math.random() * locations.length)]
+        });
+    }
+    
+    const data = {
+        model_id: document.getElementById('modelSelect').value,
+        name: document.getElementById('simName').value,
+        input_data_list: inputData
+    };
+    
+    try {
+        const response = await fetch('/api/ml/simulate/', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        console.log('Simulation result:', result);
+        
+        if (result.error) {
+            alert('Error: ' + result.error);
+            return;
+        }
+        
+        if (result.results) {
+            displaySimulationResults(result.results);
+        } else {
+            alert('Error: Invalid simulation result');
+        }
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+});
+
+function displaySimulationResults(results) {
+    const predictions = results.predictions.map(p => p.prediction);
+    const summary = results.summary;
+    
+    // Update summary stats
+    document.getElementById('summaryStats').innerHTML = `
+        <div class="bg-white p-4 rounded-lg border border-emerald-200">
+            <h5 class="font-semibold text-emerald-800 mb-3">Statistical Summary</h5>
+            <div class="space-y-2">
+                <div class="flex justify-between">
+                    <span class="text-emerald-600">Total Predictions:</span>
+                    <span class="font-semibold text-emerald-800">${summary.total_predictions}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-emerald-600">Mean Energy:</span>
+                    <span class="font-semibold text-emerald-800">${summary.mean_prediction.toFixed(2)} kWh</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-emerald-600">Std Deviation:</span>
+                    <span class="font-semibold text-emerald-800">${summary.std_prediction.toFixed(2)} kWh</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-emerald-600">Minimum:</span>
+                    <span class="font-semibold text-emerald-800">${summary.min_prediction.toFixed(2)} kWh</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-emerald-600">Maximum:</span>
+                    <span class="font-semibold text-emerald-800">${summary.max_prediction.toFixed(2)} kWh</span>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Create chart
+    const ctx = document.getElementById('resultsChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: predictions.map((_, i) => `Sample ${i + 1}`),
+            datasets: [{
+                label: 'Energy Consumption (kWh)',
+                data: predictions,
+                backgroundColor: 'rgba(16, 185, 129, 0.6)',
+                borderColor: 'rgba(16, 185, 129, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Climate-Based Energy Consumption Predictions',
+                    color: '#065f46'
+                },
+                legend: {
+                    labels: {
+                        color: '#065f46'
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Energy Consumption (kWh)',
+                        color: '#065f46'
+                    },
+                    ticks: {
+                        color: '#065f46'
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: '#065f46'
+                    }
+                }
+            }
+        }
+    });
+    
+    document.getElementById('simulationResult').classList.remove('hidden');
+}
+
+document.getElementById('generateReport').addEventListener('click', function() {
+    generateSampleReport();
+});
+
+function generateSampleReport() {
+    const reportData = {
+        location: 'Nairobi, Kenya',
+        date: new Date().toLocaleDateString(),
+        scenarios: [
+            { name: 'Dry Season - Urban', temp: 22, humidity: 55, energy: 18.5 },
+            { name: 'Long Rains - Suburban', temp: 19, humidity: 75, energy: 16.2 },
+            { name: 'Short Rains - Industrial', temp: 20, humidity: 70, energy: 22.8 }
+        ],
+        recommendations: [
+            'Peak energy consumption occurs during dry season in industrial areas',
+            'Humidity levels significantly impact cooling requirements',
+            'Solar radiation optimization can reduce energy costs by 15-20%'
+        ]
+    };
+    
+    const reportHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div class="bg-emerald-50 p-4 rounded-lg">
+                <h5 class="font-semibold text-emerald-800 mb-2">Report Details</h5>
+                <p><strong>Location:</strong> ${reportData.location}</p>
+                <p><strong>Generated:</strong> ${reportData.date}</p>
+                <p><strong>Model:</strong> Nairobi Energy Prediction</p>
+            </div>
+            <div class="bg-emerald-50 p-4 rounded-lg">
+                <h5 class="font-semibold text-emerald-800 mb-2">Summary Statistics</h5>
+                <p><strong>Scenarios Analyzed:</strong> ${reportData.scenarios.length}</p>
+                <p><strong>Avg Energy:</strong> ${(reportData.scenarios.reduce((a,b) => a + b.energy, 0) / reportData.scenarios.length).toFixed(1)} kWh</p>
+                <p><strong>Range:</strong> ${Math.min(...reportData.scenarios.map(s => s.energy)).toFixed(1)} - ${Math.max(...reportData.scenarios.map(s => s.energy)).toFixed(1)} kWh</p>
+            </div>
+        </div>
+        
+        <div class="mb-6">
+            <h5 class="font-semibold text-emerald-800 mb-3">Climate Scenarios</h5>
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse border border-emerald-200">
+                    <thead class="bg-emerald-100">
+                        <tr>
+                            <th class="border border-emerald-200 p-3 text-left">Scenario</th>
+                            <th class="border border-emerald-200 p-3 text-left">Temperature (°C)</th>
+                            <th class="border border-emerald-200 p-3 text-left">Humidity (%)</th>
+                            <th class="border border-emerald-200 p-3 text-left">Energy (kWh)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${reportData.scenarios.map(scenario => `
+                            <tr>
+                                <td class="border border-emerald-200 p-3">${scenario.name}</td>
+                                <td class="border border-emerald-200 p-3">${scenario.temp}</td>
+                                <td class="border border-emerald-200 p-3">${scenario.humidity}</td>
+                                <td class="border border-emerald-200 p-3 font-semibold">${scenario.energy}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div>
+            <h5 class="font-semibold text-emerald-800 mb-3">Key Insights & Recommendations</h5>
+            <ul class="space-y-2">
+                ${reportData.recommendations.map(rec => `
+                    <li class="flex items-start">
+                        <span class="w-2 h-2 bg-emerald-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
+                        <span>${rec}</span>
+                    </li>
+                `).join('')}
+            </ul>
+        </div>
+    `;
+    
+    document.getElementById('reportContent').innerHTML = reportHTML;
+    document.getElementById('reportSection').classList.remove('hidden');
+}
+
+function downloadReport() {
+    alert('PDF download functionality would be implemented here using libraries like jsPDF');
+}
+</script>
+{% endblock %}
